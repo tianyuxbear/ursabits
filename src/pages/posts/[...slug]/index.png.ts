@@ -5,7 +5,7 @@ import satori from "satori";
 import sharp from "sharp";
 import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
 import { getPostSlug } from "@/utils/getPostPaths";
-import { postFilter } from "@/utils/postFilter";
+import { resolvePostsForLocale } from "@/utils/i18nPosts";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -13,8 +13,17 @@ export async function getStaticPaths() {
     return [];
   }
 
+  const hasNonLatin = (str: string) => /[^\x00-\x7F]/.test(str);
+
   const posts = await getCollection("posts").then(p =>
-    p.filter(post => postFilter(post) && !post.data.ogImage)
+    resolvePostsForLocale(p, "en")
+      .map(item => item.post)
+      .filter(
+        post =>
+          !post.data.ogImage &&
+          !hasNonLatin(post.data.title) &&
+          !hasNonLatin(post.data.author)
+      )
   );
 
   return posts.map(post => ({

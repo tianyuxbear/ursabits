@@ -26,11 +26,17 @@ const decodeSegment = (value: string) => {
 
 const navLabels: Record<string, string> = {
   posts: t.nav.posts,
+  categories: t.nav.categories,
   tags: t.nav.tags,
   about: t.nav.about,
   archives: t.nav.archives,
   search: t.nav.search,
 };
+
+const formatPageLabel = (num: number | string) =>
+  locale === "zh"
+    ? `第 ${num} 页`
+    : `${t.pagination.page.toLowerCase()} ${num}`;
 
 // if breadcrumb is Home > Posts > [page] <etc>
 // replace Posts with localized "Posts (page number)"
@@ -38,7 +44,7 @@ if (breadcrumbList[0] === "posts") {
   breadcrumbList.splice(
     0,
     2,
-    `${t.nav.posts} (${t.pagination.page.toLowerCase()} ${breadcrumbList[1] || 1})`
+    `${t.nav.posts} (${formatPageLabel(breadcrumbList[1] || 1)})`
   );
 }
 
@@ -51,9 +57,25 @@ if (breadcrumbList[0] === "tags" && !isNaN(Number(breadcrumbList[2]))) {
     `${decodeSegment(breadcrumbList[1])} ${
       Number(breadcrumbList[2]) === 1
         ? ""
-        : `(${t.pagination.page.toLowerCase()} ${breadcrumbList[2]})`
+        : `(${formatPageLabel(breadcrumbList[2])})`
     }`
   );
+}
+
+// if breadcrumb is Home > Categories > ... > page > [num]
+// fold trailing "page/[num]" into the last category segment label
+let categoryPageSuffix = "";
+if (
+  breadcrumbList[0] === "categories" &&
+  breadcrumbList.length >= 4 &&
+  breadcrumbList[breadcrumbList.length - 2] === "page" &&
+  !isNaN(Number(breadcrumbList[breadcrumbList.length - 1]))
+) {
+  const pageNum = Number(breadcrumbList[breadcrumbList.length - 1]);
+  breadcrumbList.splice(breadcrumbList.length - 2, 2);
+  if (pageNum > 1) {
+    categoryPageSuffix = ` (${formatPageLabel(pageNum)})`;
+  }
 }
 ---
 
@@ -77,13 +99,17 @@ if (breadcrumbList[0] === "tags" && !isNaN(Number(breadcrumbList[2]))) {
             >
               {/* make the last part lowercase in Home > Tags > some-tag */}
               {navLabels[breadcrumb] ?? decodeSegment(breadcrumb)}
+              {categoryPageSuffix}
             </span>
           </li>
         ) : (
           <li class="flex items-center gap-x-1">
             <a
-              href={getRelativeLocaleUrl(locale, breadcrumb)}
-              class="capitalize opacity-70"
+              href={getRelativeLocaleUrl(
+                locale,
+                breadcrumbList.slice(0, index + 1).join("/")
+              )}
+              class:list={["capitalize opacity-70", { lowercase: index > 0 }]}
             >
               {navLabels[breadcrumb] ?? decodeSegment(breadcrumb)}
             </a>

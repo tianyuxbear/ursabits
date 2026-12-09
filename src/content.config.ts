@@ -15,6 +15,10 @@ const posts = defineCollection({
       title: z.string(),
       featured: z.boolean().optional(),
       draft: z.boolean().optional(),
+      lang: z.enum(["en", "zh"]).optional(),
+      category: z
+        .union([z.string(), z.array(z.string())])
+        .default("Uncategorized"),
       tags: z.array(z.string()).default(["others"]),
       ogImage: image().or(z.string()).optional(),
       description: z.string(),

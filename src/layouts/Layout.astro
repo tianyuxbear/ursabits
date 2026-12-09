@@ -3,7 +3,10 @@ import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { getAssetPath } from "@/utils/withBase";
+import { getLocaleSwitchUrl, normalizeLocale } from "@/utils/i18nPosts";
+import { useTranslations } from "@/i18n";
 import config from "@/config";
+import "lxgw-wenkai-screen-webfont/lxgwwenkaigbscreen.css";
 import "@/styles/global.css";
 import CustomHead from "@/custom/Head.astro";
 import CustomBodyEnd from "@/custom/BodyEnd.astro";
@@ -13,19 +16,32 @@ type Props = {
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
+  noindex?: boolean;
 };
 
 const { site } = config;
+const currentLocale = normalizeLocale(Astro.currentLocale ?? site.lang);
+const t = useTranslations(currentLocale);
 
 const {
   title = site.title,
-  description = site.description,
+  description = currentLocale === "zh" ? t.site.description : site.description,
   ogImage = resolveDefaultOgImagePath(config),
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
+  noindex = false,
 } = Astro.props;
 
 const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
-const rssHref = getAssetPath("rss.xml");
+const rssHref =
+  currentLocale === "zh" ? getAssetPath("zh/rss.xml") : getAssetPath("rss.xml");
+const enAltUrl = new URL(
+  getLocaleSwitchUrl(Astro.url.pathname, currentLocale, "en"),
+  Astro.site ?? Astro.url
+).href;
+const zhAltUrl = new URL(
+  getLocaleSwitchUrl(Astro.url.pathname, currentLocale, "zh"),
+  Astro.site ?? Astro.url
+).href;
 ---
 
 <!doctype html>
@@ -38,8 +54,17 @@ const rssHref = getAssetPath("rss.xml");
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href={getAssetPath("favicon.svg")} />
-    <link rel="icon" href={getAssetPath("favicon.ico")} />
-    <link rel="canonical" href={canonicalURL} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonicalURL} />
+          <link rel="alternate" hreflang="en" href={enAltUrl} />
+          <link rel="alternate" hreflang="zh" href={zhAltUrl} />
+          <link rel="alternate" hreflang="x-default" href={enAltUrl} />
+        </>
+      )
+    }
     <meta name="generator" content={Astro.generator} />
 
     <!-- Font -->
@@ -74,7 +99,7 @@ const rssHref = getAssetPath("rss.xml");
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={site.title}
+      title={t.site.rssTitle}
       href={new URL(rssHref, Astro.site)}
     />
 
@@ -100,10 +125,7 @@ const rssHref = getAssetPath("rss.xml");
     <script is:inline>
       (function () {
         const stored = localStorage.getItem("theme");
-        const prefersDark = window.matchMedia(
-          "(prefers-color-scheme: dark)"
-        ).matches;
-        const theme = stored ?? (prefersDark ? "dark" : "light");
+        const theme = stored ?? "dark";
         const root = document.firstElementChild;
         root?.setAttribute("data-theme", theme);
         root?.classList.toggle("dark", theme === "dark");

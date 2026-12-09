@@ -1,0 +1,38 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import Tag from "@/components/Tag.astro";
+import { getUniqueTags } from "@/utils/getUniqueTags";
+import { normalizeLocale, resolvePostsForLocale } from "@/utils/i18nPosts";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = normalizeLocale(Astro.currentLocale ?? config.site.lang);
+const posts = await getCollection("posts");
+const resolvedPosts = resolvePostsForLocale(posts, locale).map(
+  item => item.post
+);
+const tags = getUniqueTags(resolvedPosts);
+const t = useTranslations(locale);
+---
+
+<Layout
+  title={`${t.pages.tagsTitle} | ${config.site.title}`}
+  description={t.pages.tagsDesc}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={t.pages.tagsTitle} pageDesc={t.pages.tagsDesc}>
+    <ul class="flex flex-wrap gap-6">
+      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} />)}
+    </ul>
+  </Main>
+
+  <Footer />
+</Layout>

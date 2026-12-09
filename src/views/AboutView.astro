@@ -1,0 +1,45 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { normalizeLocale } from "@/utils/i18nPosts";
+import config from "@/config";
+
+const locale = normalizeLocale(Astro.currentLocale ?? config.site.lang);
+const pages = await getCollection("pages");
+
+const targetPattern =
+  locale === "zh" ? /\/about\.zh\.(md|mdx)$/i : /\/about(\.en)?\.(md|mdx)$/i;
+
+const about =
+  pages.find(p => p.filePath && targetPattern.test(p.filePath)) ??
+  pages.find(p => p.filePath && /\/about\.(md|mdx)$/i.test(p.filePath));
+
+if (!about) {
+  throw new Error(
+    "Missing content entry: `about.md` or `about.zh.md` in `src/content/pages/`"
+  );
+}
+
+const { Content } = await render(about);
+---
+
+<Layout
+  title={`${about.data.title} | ${config.site.title}`}
+  description={about.data.description}
+  ogImage={about.data.ogImage}
+  canonicalURL={about.data.canonicalURL}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={about.data.title} class="app-prose">
+    <Content />
+  </Main>
+
+  <Footer />
+</Layout>

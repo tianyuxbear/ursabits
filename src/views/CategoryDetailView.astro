@@ -1,0 +1,81 @@
+---
+import type { Page } from "astro";
+import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Main from "@/components/Main.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Card from "@/components/Card.astro";
+import Footer from "@/components/Footer.astro";
+import Pagination from "@/components/Pagination.astro";
+import IconFolder from "@/assets/icons/IconFolder.svg";
+import type { CategoryNode } from "@/utils/getUniqueCategories";
+import { normalizeLocale } from "@/utils/i18nPosts";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  page: Page<CollectionEntry<"posts">>;
+  node: CategoryNode;
+};
+
+const { page, node } = Astro.props;
+const locale = normalizeLocale(Astro.currentLocale ?? config.site.lang);
+const t = useTranslations(locale);
+const displayPath = node.fullPathNames.join(" / ");
+const pageDesc =
+  locale === "zh"
+    ? `${t.pages.categoryDesc}「${displayPath}」`
+    : `${t.pages.categoryDesc} "${displayPath}".`;
+---
+
+<Layout
+  title={`${t.pages.categoryTitle}: ${displayPath} | ${config.site.title}`}
+  description={pageDesc}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={`${t.pages.categoryTitle}: ${displayPath}`} {pageDesc}>
+    {
+      node.children.length > 0 && (
+        <div class="border-border mb-6 border-b border-dashed pb-4">
+          <div class="text-muted-foreground mb-2 text-sm">
+            {t.pages.subcategories}:
+          </div>
+          <ul class="flex flex-wrap gap-4">
+            {node.children.map(child => (
+              <li>
+                <a
+                  href={getRelativeLocaleUrl(
+                    locale,
+                    `categories/${child.path}/`
+                  )}
+                  class:list={[
+                    "inline-flex items-center gap-1 text-sm",
+                    "border-foreground border-b border-dashed pb-0.5",
+                    "hover:border-accent hover:text-accent",
+                  ]}
+                >
+                  <IconFolder class="size-4 opacity-80" />
+                  <span>{child.name}</span>
+                  <sup class="text-muted-foreground text-xs">{child.count}</sup>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    <ul>
+      {page.data.map(data => <Card {...data} />)}
+    </ul>
+  </Main>
+
+  <Pagination {page} />
+
+  <Footer noMarginTop={page.lastPage > 1} />
+</Layout>

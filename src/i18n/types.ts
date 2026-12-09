@@ -1,7 +1,12 @@
 export interface UIStrings {
+  site: {
+    description: string;
+    rssTitle: string;
+  };
   nav: {
     home: string;
     posts: string;
+    categories: string;
     tags: string;
     about: string;
     archives: string;
@@ -21,6 +26,11 @@ export interface UIStrings {
     editPage: string;
     previousPost: string;
     nextPost: string;
+    fallbackToZh: string;
+    fallbackToEn: string;
+    readInOtherLang: string;
+    langBadgeEn: string;
+    langBadgeZh: string;
   };
   pagination: {
     prev: string;
@@ -28,16 +38,24 @@ export interface UIStrings {
     page: string;
   };
   home: {
+    heroBio: string;
+    heroTagline: string;
     socialLinks: string;
     featured: string;
     recentPosts: string;
     allPosts: string;
   };
   footer: {
-    copyright: string;
-    allRightsReserved: string;
+    owner: string;
   };
   pages: {
+    categoryTitle: string;
+    categoryDesc: string;
+
+    categoriesTitle: string;
+    categoriesDesc: string;
+    subcategories: string;
+
     tagTitle: string;
     tagDesc: string;
 
@@ -60,6 +78,7 @@ export interface UIStrings {
     openMenu: string;
     closeMenu: string;
     toggleTheme: string;
+    switchLanguage: string;
     searchPlaceholder: string;
     noResults: string;
     goToPreviousPage: string;

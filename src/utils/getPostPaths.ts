@@ -3,6 +3,8 @@ import { BLOG_PATH } from "@/content.config";
 import { slugifyStr } from "./slugify";
 import config from "@/config";
 
+const LANG_FILE_SUFFIX_RE = /\.(en|zh)$/i;
+
 function getPostPathSegments(filePath: string | undefined): string[] {
   return (
     filePath
@@ -15,14 +17,26 @@ function getPostPathSegments(filePath: string | undefined): string[] {
   );
 }
 
-function getIdSlug(id: string): string {
+function getIdSlug(id: string, filePath?: string): string {
+  if (filePath) {
+    const filename = filePath.split("/").pop() ?? "";
+    const withoutExt = filename.replace(/\.(md|mdx)$/i, "");
+    const withoutLang = withoutExt.replace(LANG_FILE_SUFFIX_RE, "");
+    if (withoutLang) {
+      return slugifyStr(withoutLang);
+    }
+  }
   const postId = id.split("/");
-  return postId.length > 0 ? String(postId[postId.length - 1]) : id;
+  const raw = postId.length > 0 ? String(postId[postId.length - 1]) : id;
+  return raw.replace(LANG_FILE_SUFFIX_RE, "");
 }
 
-function getPostSlugPath(id: string, filePath: string | undefined): string {
+export function getPostSlugPath(
+  id: string,
+  filePath: string | undefined
+): string {
   const pathSegments = getPostPathSegments(filePath);
-  const slug = getIdSlug(id);
+  const slug = getIdSlug(id, filePath);
   return pathSegments.length > 0
     ? [...pathSegments, slug].join("/")
     : String(slug);
@@ -41,7 +55,7 @@ export function getPostSlug(id: string, filePath: string | undefined): string {
  * Returns a fully navigable URL for use in `<a href>` and RSS links.
  * Applies both locale routing and the configured Astro base via
  * `getRelativeLocaleUrl`.
- * e.g. `/posts/my-post` or `/en/posts/my-post`
+ * e.g. `/posts/my-post` or `/zh/posts/my-post`
  */
 export function getPostUrl(
   id: string,

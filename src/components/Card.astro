@@ -1,8 +1,12 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { getPostUrl } from "@/utils/getPostPaths";
+import { getPostLang, normalizeLocale } from "@/utils/i18nPosts";
 import { toTransitionName } from "@/utils/toTransitionName";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
 import Datetime from "./Datetime.astro";
+import Category from "./Category.astro";
 
 type Props = {
   variant?: "h2" | "h3";
@@ -10,12 +14,17 @@ type Props = {
 
 const { variant: Heading = "h2", id, data, filePath } = Astro.props;
 
-const { title, description, ...props } = data;
+const { title, description, category, ...props } = data;
+const locale = normalizeLocale(Astro.currentLocale ?? config.site.lang);
+const t = useTranslations(locale);
+const actualLang = getPostLang(Astro.props);
+const isFallback = actualLang !== locale;
+const langBadge = actualLang === "zh" ? t.post.langBadgeZh : t.post.langBadgeEn;
 ---
 
 <li class="my-6">
   <a
-    href={getPostUrl(id, filePath, Astro.currentLocale)}
+    href={getPostUrl(id, filePath, locale)}
     class:list={[
       "text-accent inline-block text-lg font-medium",
       "decoration-dashed underline-offset-4 hover:underline",
@@ -26,6 +35,17 @@ const { title, description, ...props } = data;
       {title}
     </Heading>
   </a>
-  <Datetime {...props} />
+  <div class="my-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <Datetime {...props} />
+    <span aria-hidden="true" class="text-muted-foreground opacity-60">·</span>
+    <Category {category} />
+    {
+      isFallback && (
+        <span class="border-border text-muted-foreground rounded border border-dashed px-1.5 py-0.5 text-xs leading-none">
+          {langBadge}
+        </span>
+      )
+    }
+  </div>
   <p>{description}</p>
 </li>

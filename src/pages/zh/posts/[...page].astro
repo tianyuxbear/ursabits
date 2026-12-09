@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from "astro";
+import PostsListView from "@/views/PostsListView.astro";
+import { buildPostsPaginatedPaths } from "@/utils/i18nStaticPaths";
+
+export const getStaticPaths = (async ({ paginate }) =>
+  buildPostsPaginatedPaths(paginate, "zh")) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<PostsListView {page} />

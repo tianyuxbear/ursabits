@@ -1,0 +1,12 @@
+---
+import CategoryDetailView from "@/views/CategoryDetailView.astro";
+import { buildCategoryPaths } from "@/utils/i18nStaticPaths";
+
+export async function getStaticPaths() {
+  return buildCategoryPaths("en");
+}
+
+const props = Astro.props;
+---
+
+<CategoryDetailView {...props} />

@@ -1,0 +1,40 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconFolder from "@/assets/icons/IconFolder.svg";
+import {
+  getPostCategorySegments,
+  type CategoryInput,
+} from "@/utils/getUniqueCategories";
+import config from "@/config";
+
+type Props = {
+  category: CategoryInput;
+};
+
+const { category } = Astro.props;
+const segments = getPostCategorySegments(category);
+const locale = Astro.currentLocale ?? config.site.lang;
+---
+
+<span
+  class="text-muted-foreground inline-flex flex-wrap items-center gap-1 text-sm"
+>
+  <IconFolder class="inline-block size-4 shrink-0 opacity-85" />
+  {
+    segments.map((seg, index) => (
+      <>
+        {index > 0 && (
+          <span aria-hidden="true" class="opacity-60">
+            /
+          </span>
+        )}
+        <a
+          href={getRelativeLocaleUrl(locale, `categories/${seg.path}/`)}
+          class="hover:text-accent decoration-dashed underline-offset-4 hover:underline"
+        >
+          {seg.name}
+        </a>
+      </>
+    ))
+  }
+</span>

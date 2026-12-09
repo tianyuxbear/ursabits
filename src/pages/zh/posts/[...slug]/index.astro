@@ -1,0 +1,12 @@
+---
+import PostDetailView from "@/views/PostDetailView.astro";
+import { buildPostDetailPaths } from "@/utils/i18nStaticPaths";
+
+export async function getStaticPaths() {
+  return buildPostDetailPaths("zh");
+}
+
+const props = Astro.props;
+---
+
+<PostDetailView {...props} />

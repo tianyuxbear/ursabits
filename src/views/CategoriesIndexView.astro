@@ -1,0 +1,36 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import CategoryTree from "@/components/CategoryTree.astro";
+import { getCategoryTree } from "@/utils/getUniqueCategories";
+import { normalizeLocale, resolvePostsForLocale } from "@/utils/i18nPosts";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = normalizeLocale(Astro.currentLocale ?? config.site.lang);
+const posts = await getCollection("posts");
+const resolvedPosts = resolvePostsForLocale(posts, locale).map(
+  item => item.post
+);
+const categoryTree = getCategoryTree(resolvedPosts);
+const t = useTranslations(locale);
+---
+
+<Layout
+  title={`${t.pages.categoriesTitle} | ${config.site.title}`}
+  description={t.pages.categoriesDesc}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={t.pages.categoriesTitle} pageDesc={t.pages.categoriesDesc}>
+    <CategoryTree nodes={categoryTree} />
+  </Main>
+
+  <Footer />
+</Layout>

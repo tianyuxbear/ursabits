@@ -1,0 +1,13 @@
+---
+import type { GetStaticPathsOptions } from "astro";
+import TagDetailView from "@/views/TagDetailView.astro";
+import { buildTagPaths } from "@/utils/i18nStaticPaths";
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  return buildTagPaths(paginate, "zh");
+}
+
+const props = Astro.props;
+---
+
+<TagDetailView {...props} />

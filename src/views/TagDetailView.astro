@@ -1,0 +1,46 @@
+---
+import type { Page } from "astro";
+import type { CollectionEntry } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Main from "@/components/Main.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Card from "@/components/Card.astro";
+import Footer from "@/components/Footer.astro";
+import Pagination from "@/components/Pagination.astro";
+import { normalizeLocale } from "@/utils/i18nPosts";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  page: Page<CollectionEntry<"posts">>;
+  tagName: string;
+};
+
+const { page, tagName } = Astro.props;
+const locale = normalizeLocale(Astro.currentLocale ?? config.site.lang);
+const t = useTranslations(locale);
+const pageDesc =
+  locale === "zh"
+    ? `${t.pages.tagDesc}「${tagName}」`
+    : `${t.pages.tagDesc} "${tagName}".`;
+---
+
+<Layout
+  title={`${t.pages.tagTitle}: ${tagName} | ${config.site.title}`}
+  description={pageDesc}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={`${t.pages.tagTitle}: ${tagName}`} {pageDesc}>
+    <ul>
+      {page.data.map(data => <Card {...data} />)}
+    </ul>
+  </Main>
+
+  <Pagination {page} />
+
+  <Footer noMarginTop={page.lastPage > 1} />
+</Layout>
