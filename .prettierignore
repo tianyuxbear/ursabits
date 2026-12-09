@@ -7,11 +7,12 @@
 !/.github
 !tsconfig.json
 !astro.config.ts
+!astro-paper.config.ts
 !package.json
 !.prettierrc
 !eslint.config.js
 !README.md
-!.vscode
+!AGENTS.md
 
 # Ignore MDX files
 *.mdx
