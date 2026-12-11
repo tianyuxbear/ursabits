@@ -10,6 +10,7 @@ export default {
     posts: "Posts",
     categories: "Categories",
     tags: "Tags",
+    tools: "Tools",
     about: "About",
     archives: "Archives",
     search: "Search",

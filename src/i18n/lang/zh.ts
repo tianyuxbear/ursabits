@@ -11,6 +11,7 @@ export default {
     posts: "文章",
     categories: "分类",
     tags: "标签",
+    tools: "工具",
     about: "关于",
     archives: "归档",
     search: "搜索",

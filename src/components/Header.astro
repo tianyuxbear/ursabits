@@ -18,6 +18,10 @@ const { site, features } = config;
 const locale = normalizeLocale(Astro.currentLocale ?? config.site.lang);
 const otherLocale = locale === "en" ? "zh" : "en";
 const t = useTranslations(locale);
+const toolsUrl =
+  locale === "zh"
+    ? "https://tools.ursabits.dev/?lang=zh"
+    : "https://tools.ursabits.dev/?lang=en";
 
 // Strip the base prefix so isActive comparisons work regardless of deploy subdirectory.
 // e.g. with base "/blog": "/blog/posts/slug" → "/posts/slug"
@@ -78,7 +82,7 @@ const isActive = (path: string) => {
       </button>
       <ul
         id="menu-items"
-        class="[&>li>a]:hover:text-accent mt-4 hidden w-44 grid-cols-3 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-2 sm:[&>li>a]:py-1"
+        class="[&>li>a]:hover:text-accent mt-4 hidden w-44 grid-cols-3 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-3 sm:gap-y-0 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-1.5 sm:[&>li>a]:py-1"
       >
         <li class="col-span-3">
           <a
@@ -102,6 +106,28 @@ const isActive = (path: string) => {
             class:list={{ "active-nav": isActive("/tags") }}
           >
             {t.nav.tags}
+          </a>
+        </li>
+        <li class="col-span-3">
+          <a
+            href={toolsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="whitespace-nowrap"
+          >
+            {t.nav.tools}<svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="ms-0.5 inline-block size-3 -translate-y-px opacity-65"
+            >
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
           </a>
         </li>
         <li class="col-span-3">

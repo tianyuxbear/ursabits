@@ -14,6 +14,10 @@ I care about clean design, solid performance, and peeling back a layer whenever 
 - **Ursa** — Latin for bear, and the constellations _Ursa Major / Minor_, echoing my Chinese name (熊 · 天宇).
 - **Bits** — binary bits in systems, and bits of everyday life.
 
+## Tools
+
+I also maintain [tools.ursabits.dev](https://tools.ursabits.dev/?lang=en) — a lightweight MLSys workbench for KV cache sizing, MoE active parameters, GPU specs, interconnect bandwidth, and inference Roofline analysis.
+
 ## Find Me
 
 - GitHub: [tianyuxbear](https://github.com/tianyuxbear)

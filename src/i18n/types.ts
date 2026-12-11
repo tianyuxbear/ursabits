@@ -8,6 +8,7 @@ export interface UIStrings {
     posts: string;
     categories: string;
     tags: string;
+    tools: string;
     about: string;
     archives: string;
     search: string;

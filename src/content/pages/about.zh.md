@@ -14,6 +14,10 @@ description: "关于熊天宇（Lucas）与 UrsaBits。"
 - **Ursa** — 拉丁语里的“熊”，也是夜空中的大熊座与小熊座（_Ursa Major / Minor_），呼应名字里的「熊 · 天宇」。
 - **Bits** — 底层系统里的二进制比特，也是日常生活的点滴片段（bits of life）。
 
+## 小工具
+
+平时也在维护 [tools.ursabits.dev](https://tools.ursabits.dev/?lang=zh)，一套面向 MLSys 的实用计算工具，涵盖 KV Cache、MoE 激活参数、GPU 规格、互联带宽与推理 Roofline 分析。
+
 ## 找到我
 
 - GitHub：[tianyuxbear](https://github.com/tianyuxbear)
